@@ -1,0 +1,49 @@
+{
+  "name": "dsh-whale-codex-quota",
+  "version": "2.1.0",
+  "description": "Show the Codex subscription quota in a small Whale-widget bubble.",
+  "license": "MIT",
+  "author": "yrsxy",
+  "type": "module",
+  "exports": {
+    ".": "./lib/index.js",
+    "./icon": "./icon.svg",
+    "./locale/*.json": "./locale/*.json"
+  },
+  "files": [
+    "lib",
+    "locale",
+    "docs",
+    "icon.svg",
+    "cordis.patch.yml",
+    "README.md"
+  ],
+  "keywords": [
+    "dsh-plugin",
+    "deepseek-harness",
+    "whale-widget",
+    "codex",
+    "quota",
+    "ui"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/yrsxy/dsh-whale-codex-quota.git"
+  },
+  "homepage": "https://github.com/yrsxy/dsh-whale-codex-quota#readme",
+  "bugs": {
+    "url": "https://github.com/yrsxy/dsh-whale-codex-quota/issues"
+  },
+  "scripts": {
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=22",
+    "dsh": "0.2.2-rc.5"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  }
+}

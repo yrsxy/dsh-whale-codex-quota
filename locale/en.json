@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Codex quota for Whale bubbles",
+    "description": "Stacks a small bubble in the same style at the top-right of the Whale balloon, showing the Codex subscription 5-hour and weekly remaining quota with reset countdowns. The original bubble is left untouched.",
+    "detail": "docs/DETAIL.md"
+  }
+}

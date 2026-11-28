@@ -1,0 +1,92 @@
+# 发布清单 / Publishing checklist
+
+目标：让 `dsh-whale-codex-quota` 出现在 **DSH 插件市场**（[awesome-dsh-plugin](https://awesome-dsh-plugin.com)）里，并且能在 macOS 与 Windows 上用一条命令装上。
+
+## 三条通道
+
+| 通道 | 作用 | 前提 |
+|---|---|---|
+| **npm** | `dsh plugin add dsh-whale-codex-quota` 秒装；**市场索引只收录 npm 上已有的包** | npm 账号 |
+| **GitHub** | 源码托管；也是列表收录的唯一入口（条目里写仓库地址） | 仓库 + topic |
+| **awesome-dsh-plugin PR** | 把条目写进市场数据源 | 仓库满 1 天 |
+
+顺序：**先 npm，再 PR**。市场索引从 npm 读版本，只推 GitHub 不会出现在「发现」里。
+
+## 0. 已就绪（本仓库完成）
+
+- [x] `package.json` 声明 `dsh.bundle.patch` → `./cordis.patch.yml`（市场收录硬性要求，只有 `dsh.client` 会被拒）
+- [x] 去掉 `private`，补 `license` / `author` / `repository` / `homepage` / `bugs` / `keywords` / `engines`
+- [x] `LICENSE`（MIT © 2026 yrsxy）
+- [x] `docs/preview.svg`：展示页配图，640×300，内嵌实机截图（WebP data URL，22 kB），无 `<text>`、无脚本、无远程资源
+- [x] `docs/DETAIL.md` + `docs/DETAIL.zh.md`：各一行图，`locale/en.json` → `docs/DETAIL.md`、`locale/zh.json` → `docs/DETAIL.zh.md`
+- [x] `market/yrsxy__dsh-whale-codex-quota.yml`：PR 用的条目（category `usage`）
+- [x] 版本 2.1.0；`node --test` 14/14 通过；`npm pack --dry-run` 12 个文件、37.8 kB
+- [x] npm 包名可用（`registry.npmjs.org/dsh-whale-codex-quota` 返回 404）
+
+展示页那张图怎么来的：从实机截图裁两块——左边是新小气泡的 1:1 近景（按椭圆遮罩抠出来，避免带进旁边的原气泡），右边是「原气泡 + 小气泡 + 角色」的上下文，两者贴在同色底上，不合成假界面。
+
+## 1. npm 发布
+
+```sh
+sudo chown -R $(id -u):$(id -g) ~/.npm   # 本机 ~/.npm 里有 root 文件时会 EPERM；不想动就用 --cache
+cd /Users/yangrenshun/Desktop/code/diy/dsh-whale-codex-quota
+npm login                                 # 浏览器授权页点 Approve（需先开 2FA）
+npm whoami
+npm publish --access public
+npm view dsh-whale-codex-quota version    # 应输出 2.1.0
+```
+
+## 2. GitHub 仓库
+
+```sh
+cd /Users/yangrenshun/Desktop/code/diy/dsh-whale-codex-quota
+git init && git add -A
+git commit -m "feat: 2.1.0 - Codex quota bubble for dsh-whale-widget"
+# 先在网页端建空仓库（不要勾 README / .gitignore）
+git remote add origin https://github.com/yrsxy/dsh-whale-codex-quota.git
+git branch -M main && git push -u origin main
+```
+
+建完必做：仓库页 → 齿轮 → Topics 填 `dsh-plugin`、`deepseek-harness`、`whale-widget`、`codex`。
+
+## 3. 提交到 awesome-dsh-plugin
+
+```sh
+git clone https://github.com/awesome-dsh-plugin/awesome-dsh-plugin.git
+cd awesome-dsh-plugin
+cp /Users/yangrenshun/Desktop/code/diy/dsh-whale-codex-quota/market/yrsxy__dsh-whale-codex-quota.yml \
+   data/plugins/yrsxy__dsh-whale-codex-quota.yml
+git checkout -b add-dsh-whale-codex-quota
+git add data/plugins/yrsxy__dsh-whale-codex-quota.yml
+git commit -m "Add yrsxy/dsh-whale-codex-quota"
+git push -u origin add-dsh-whale-codex-quota
+```
+
+**只加这一个文件**；两个 README 由脚本从 `data/plugins/*.yml` 生成，别手工编辑。
+
+评审会查：`dsh.bundle` 声明、包根有对应 patch、仓库有真实代码（本包 27 kB 源码 + 14 个测试）、仓库创建满 24 小时、README 与实际功能一致。所以**今天建仓库 → 明天提 PR**。
+
+## 4. 后续版本
+
+```sh
+npm version patch   # 2.1.0 → 2.1.1
+git push --follow-tags
+npm publish --access public
+```
+
+列表条目不用改，版本由索引从 npm 抓。
+
+## 5. 两个已知限制（写清楚，别让评审踩）
+
+- **依赖 `dsh-whale-widget`**：本包把气泡挂在它的 DOM 上（`.dshwv-root > .dshwv-body > .dshwv-pop`）。鲸鱼改结构时这里要跟着改，`meta.description` 里已写明是配合鲸鱼用的。
+- **市场条目没有图标字段**：核对线上索引的 7076 条记录，没有任何一条带 `icon`，所以插件图标来自包里的 `./icon` 导出（`icon.svg`），不要再额外做一个 180px 位图。
+
+## 6. Windows 验证
+
+```powershell
+npm i -g @deepseek-ai/dsh
+dsh plugin --profile desktop add dsh-whale-codex-quota
+dsh web
+```
+
+看三处：小气泡是否贴在原气泡右上角、按下鲸鱼时是否一起压扁、两行文字是否出界（字体从冬青黑体换成微软雅黑，宽度会差几像素；`fitRows()` 会按实测自动缩，日志 `~/.dsh/dsh-whale-codex-quota.log` 里有 `fit:0.93` 就说明触发了）。

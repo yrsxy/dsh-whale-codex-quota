@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "鲸鱼气泡 · Codex 额度",
+    "description": "在鲸鱼气泡右上角叠一个同风格的小气泡，显示 Codex 订阅的 5 小时与每周剩余额度及重置倒计时，原气泡保持不变。",
+    "detail": "docs/DETAIL.zh.md"
+  }
+}
