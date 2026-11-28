@@ -21,7 +21,9 @@
 - [x] `docs/DETAIL.md` + `docs/DETAIL.zh.md`：各一行图，`locale/en.json` → `docs/DETAIL.md`、`locale/zh.json` → `docs/DETAIL.zh.md`
 - [x] `market/yrsxy__dsh-whale-codex-quota.yml`：PR 用的条目（category `usage`）
 - [x] 版本 **0.0.1**（首次发布）；`node --test` 14/14 通过；`npm pack --dry-run` 12 个文件、37.8 kB
-- [x] **npm 已发布**（2026-11-28 02:59Z，`dist-tags.latest = 0.0.1`，tarball shasum `4eb5417`）
+- [x] **npm 已发布**（2026-11-28 02:59Z 发布 0.0.1，03:2x 发布 0.0.2；当前 `latest = 0.0.2`）
+- [x] **GitHub 仓库已建**：`yrsxy/dsh-whale-codex-quota`（public，2026-11-28T03:21:46Z 创建，main 已推，topics 四个已加）
+- [x] **fork 已存在**：`yrsxy/awesome-dsh-plugin`（2026-10-23 建），PR 直接从它拉分支，不用再建
 
 展示页那张图怎么来的：从实机截图裁两块——左边是新小气泡的 1:1 近景（按椭圆遮罩抠出来，避免带进旁边的原气泡），右边是「原气泡 + 小气泡 + 角色」的上下文，两者贴在同色底上，不合成假界面。
 
