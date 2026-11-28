@@ -3,5 +3,5 @@ name: yrsxy/dsh-whale-codex-quota
 category: usage
 icon: https://raw.githubusercontent.com/yrsxy/dsh-whale-codex-quota/main/assets/icon-180.png
 description:
-  en: 'Stacks a smaller, same-styled bubble at the top-right of the Whale balloon showing the Codex subscription 5-hour and weekly remaining quota with reset countdowns; the original balloon is untouched and nothing else is added.'
-  zh: '在鲸鱼气泡右上角叠一个同风格的小气泡，显示 Codex 订阅的 5 小时与每周剩余额度及重置倒计时；原气泡内容不变，不添加其他内容。'
+  en: 'Adds a small matching bubble at the top-right of the Whale balloon with the Codex subscription 5-hour and weekly remaining quota and reset countdowns.'
+  zh: '在鲸鱼气泡右上角加一个同风格的小气泡，显示 Codex 订阅的 5 小时与每周剩余额度及重置倒计时。'
