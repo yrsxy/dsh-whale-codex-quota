@@ -11,6 +11,7 @@ import {
 
 const NOW = 1_700_000_000_000
 const AUTH = 'f'.repeat(64)
+const ROTATED = 'a'.repeat(64)
 
 // Rows report these when a test wants to model an overflowing line box.
 let rowBox = null
@@ -75,6 +76,8 @@ function sandbox(options = {}) {
   const calls = []
   const timers = []
   const models = options.models ?? { ok: true }
+  let configReads = 0
+  const clock = { now: options.now ?? NOW }
   let bubble = options.bubble ?? null
   const fetch = async (url, init = {}) => {
     const target = String(url)
@@ -82,13 +85,19 @@ function sandbox(options = {}) {
     if (target.startsWith(LOG_PATH)) return { ok: true, status: 204, async json() { return null } }
     if (target === CONFIG_PATH) {
       if (options.config === false) return { ok: false, status: 404, async json() { return null } }
+      // `rotateAuth` models a host that re-applied the plugin after the page loaded: the
+      // page's ticket is dead and only a fresh config read hands out the live one.
+      const issued = options.rotateAuth ? (configReads++ === 0 ? AUTH : ROTATED) : AUTH
       return { ok: true, status: 200, async json() {
-        return { revision: 'rev-1', title: 'Codex', auth: AUTH, quotaUrl: QUOTA_PATH,
+        return { revision: 'rev-1', title: 'Codex', auth: issued, quotaUrl: QUOTA_PATH,
           keys: ['rolling', 'weekly'], labels: ['5小时', '周'] }
       } }
     }
     if (target === QUOTA_PATH) {
       if (options.quota === false) return { ok: false, status: 503, async json() { return { ok: false } } }
+      if (options.rotateAuth && (init.headers ?? {})['X-Whale-Codex-Quota'] !== ROTATED) {
+        return { ok: false, status: 404, async json() { return { ok: false } } }
+      }
       return { ok: true, status: 200, async json() { return options.quota ?? { ok: true, windows: [
         { key: 'rolling', label: '5小时', remaining: 42, resetAtMs: NOW + 2 * 3600_000 + 55 * 60_000 },
         { key: 'weekly', label: '周', remaining: 61, resetAtMs: NOW + 5 * 86_400_000 + 3 * 3600_000 },
@@ -117,7 +126,7 @@ function sandbox(options = {}) {
     },
     setInterval(fn) { timers.push(fn); return timers.length },
     setTimeout,
-    Date: { now: () => options.now ?? NOW },
+    Date: { now: () => clock.now },
     encodeURIComponent,
     JSON,
     Math,
@@ -135,7 +144,7 @@ function sandbox(options = {}) {
   context.globalThis = context
   context.self = context
   vm.createContext(context)
-  return { context, doc, byId, calls, timers, store, bubble: () => bubble }
+  return { context, doc, byId, calls, timers, store, clock, bubble: () => bubble }
 }
 
 const settle = async () => { for (let i = 0; i < 5; i++) await new Promise(resolve => setTimeout(resolve, 0)) }
@@ -356,4 +365,41 @@ test('shrinks only the row that overflows, and leaves a fitting row alone', asyn
     assert.equal(line.style['--dqc-fit'], '1')
   }
   assert.ok(!fits.calls.some(call => decodeURIComponent(call.url.split('?at=')[1]).startsWith('fit:')))
+})
+
+test('picks up a rotated capability by itself instead of waiting for an app restart', async () => {
+  const pop = Object.assign(element('div'), { rect: { left: 100, top: 200, width: 400, height: 273 } })
+  pop.classList.add('dshwv-pop-open')
+  // The host re-applied the plugin after this page booted: the first ticket is dead.
+  const env = sandbox({ pop, rotateAuth: true })
+  await run(env)
+
+  const overlay = env.byId.get(ID)
+  assert.deepEqual(texts(overlay), ['Codex', '5小时', '42%', '2h55m', '周', '61%', '5d3h'])
+  assert.equal(env.calls.filter(call => call.url === CONFIG_PATH).length, 2, 'the config is read a second time')
+  const stages = env.calls.map(call => decodeURIComponent(call.url.split('?at=')[1]))
+  assert.ok(stages.includes('quota:404'), 'the dead ticket is reported')
+  assert.ok(stages.includes('quota:retry'), 'and a retry is announced')
+  assert.equal(stages.filter(stage => stage === 'quota:ok').length, 1, 'exactly one successful read')
+})
+
+test('keeps the countdowns ticking on a failed read instead of freezing the numbers', async () => {
+  const pop = Object.assign(element('div'), { rect: { left: 100, top: 200, width: 400, height: 273 } })
+  pop.classList.add('dshwv-pop-open')
+  const env = sandbox({ pop, rotateAuth: true })
+  await run(env)
+  const overlay = env.byId.get(ID)
+  const before = texts(overlay).slice()
+  // The host is gone now: the next poll cannot read anything.
+  env.context.fetch = async url => String(url).startsWith(LOG_PATH)
+    ? { ok: true, status: 204, async json() { return null } }
+    : { ok: false, status: 503, async json() { return { ok: false } } }
+  env.clock.now += 30 * 60_000
+  await env.timers[0]()
+  await settle()
+  // The percentages stay put, but the countdown moves on with the clock instead of freezing.
+  const after = texts(overlay)
+  assert.ok(before.includes('2h55m'), 'boot shows the original countdown')
+  assert.ok(after.includes('2h25m'), `the countdown advanced, got ${JSON.stringify(after)}`)
+  assert.deepEqual(after.filter(text => text.endsWith('%')), ['42%', '61%'])
 })
