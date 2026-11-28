@@ -158,3 +158,14 @@ dsh web
 ```
 
 看三处：小气泡是否贴在原气泡右上角、按下鲸鱼时是否一起压扁、两行文字是否出界（字体从冬青黑体换成微软雅黑，宽度会差几像素；`fitRows()` 会按实测自动缩，日志 `~/.dsh/dsh-whale-codex-quota.log` 里有 `fit:0.93` 就说明触发了）。
+
+## 6. 市场截图（`screenshots.json`，随仓库自动生效）
+
+市场 2026 年后的约定：截图存在**自己仓库**里，`package.json` 旁边放一个 `screenshots.json`，市场每次构建从 `<repo>/HEAD/screenshots.json` 读，1–8 张，相对路径不能以 `/` 开头、不能含 `..`。
+
+```json
+["assets/screenshots/context.png", "assets/screenshots/bubble.png", "assets/screenshots/desktop.png"]
+```
+
+改图只要推自己的仓库，**不用再提 PR**；哪天重命名文件，社区构建会把失效的那张丢掉（不报错），所以换图时记得同步改这个文件。
+
