@@ -36,6 +36,19 @@ npm publish --access public
 npm view dsh-whale-codex-quota version    # 应输出 0.0.1
 ```
 
+### 1.1 用令牌直接发（把令牌给我，我来跑）
+
+npm 现在强制 2FA，普通 token 发布时会卡在 OTP。要免交互，去 https://www.npmjs.com/settings/~/tokens 建一个
+**Granular Access Token**，权限勾 `Read and write`，勾上 `Bypass 2FA`，只授权这个包（`dsh-whale-codex-quota`）。
+
+拿到后我这样跑，令牌不落盘、不回显：
+
+```sh
+NPM_TOKEN=... npm publish --access public \
+  --//registry.npmjs.org/:_authToken="$NPM_TOKEN"
+npm view dsh-whale-codex-quota version
+```
+
 ## 2. GitHub 仓库
 
 ```sh
@@ -48,6 +61,25 @@ git branch -M main && git push -u origin main
 ```
 
 建完必做：仓库页 → 齿轮 → Topics 填 `dsh-plugin`、`deepseek-harness`、`whale-widget`、`codex`。
+
+### 2.1 用令牌建仓库并推（仓库还不存在时需要）
+
+GitHub 的 fine-grained token 需要两项权限：`Administration: write`（建仓库）、`Contents: write`（推代码）。
+拿到令牌后可以一条龙完成：
+
+```sh
+# 建仓库（私有改公开也行，市场收录要求公开）
+curl -sS -X POST https://api.github.com/user/repos \
+  -H "Authorization: Bearer $GH_TOKEN" \
+  -d '{"name":"dsh-whale-codex-quota","description":"Codex quota bubble for dsh-whale-widget","private":false,"has_issues":true}'
+
+cd /Users/yangrenshun/Desktop/code/diy/dsh-whale-codex-quota
+git remote add origin https://github.com/yrsxy/dsh-whale-codex-quota.git    # 已加过会报已存在，可忽略
+git push https://x-access-token:$GH_TOKEN@github.com/yrsxy/dsh-whale-codex-quota.git main
+```
+
+推完还要在仓库页加 topic（API 也能加：`PUT /repos/yrsxy/dsh-whale-codex-quota/topics`，body `{"names":["dsh-plugin","deepseek-harness","whale-widget","codex"]}`）。
+
 
 ## 3. 提交到 awesome-dsh-plugin
 
