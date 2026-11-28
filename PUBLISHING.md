@@ -21,7 +21,7 @@
 - [x] `docs/DETAIL.md` + `docs/DETAIL.zh.md`：各一行图，`locale/en.json` → `docs/DETAIL.md`、`locale/zh.json` → `docs/DETAIL.zh.md`
 - [x] `market/yrsxy__dsh-whale-codex-quota.yml`：PR 用的条目（category `usage`）
 - [x] 版本 **0.0.1**（首次发布）；`node --test` 14/14 通过；`npm pack --dry-run` 12 个文件、37.8 kB
-- [x] npm 包名可用（`registry.npmjs.org/dsh-whale-codex-quota` 返回 404）
+- [x] **npm 已发布**（2026-11-28 02:59Z，`dist-tags.latest = 0.0.1`，tarball shasum `4eb5417`）
 
 展示页那张图怎么来的：从实机截图裁两块——左边是新小气泡的 1:1 近景（按椭圆遮罩抠出来，避免带进旁边的原气泡），右边是「原气泡 + 小气泡 + 角色」的上下文，两者贴在同色底上，不合成假界面。
 
@@ -48,6 +48,25 @@ NPM_TOKEN=... npm publish --access public \
   --//registry.npmjs.org/:_authToken="$NPM_TOKEN"
 npm view dsh-whale-codex-quota version
 ```
+
+### 1.2 新包首发的「占位版本」不是发错包
+
+首发那一刻 registry 上只会出现一个 **`0.0.0-stage`**：
+
+```
+dist-tags.latest = 0.0.0-stage
+versions         = ['0.0.0-stage']
+description      = Temporary package placeholder for staged publishing
+```
+
+这是 npm 的 [staged publishing](https://docs.npmjs.com/staged-publishing/) 机制：包名先被 `0.0.0-stage` 占住，真实版本进暂存区等维护者放行。**这不是失败，也不用重发**，实测约 45 秒后自动放行：
+
+```
+dist-tags.latest = 0.0.1
+versions         = ['0.0.0-stage', '0.0.1']
+```
+
+`0.0.0-stage` 会一直留在 versions 列表里（无害，用户装到的是 `latest`）。若超过几分钟仍是 `0.0.0-stage`，去 npmjs.com 的个人页看 **Staged Packages** 手动批准。`npm` 11.12.1 没有 `npm stage` 子命令，别去试。
 
 ## 2. GitHub 仓库
 
