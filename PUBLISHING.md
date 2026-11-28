@@ -20,7 +20,7 @@
 - [x] `docs/preview.svg`：展示页配图，640×300，内嵌实机截图（WebP data URL，22 kB），无 `<text>`、无脚本、无远程资源
 - [x] `docs/DETAIL.md` + `docs/DETAIL.zh.md`：各一行图，`locale/en.json` → `docs/DETAIL.md`、`locale/zh.json` → `docs/DETAIL.zh.md`
 - [x] `market/yrsxy__dsh-whale-codex-quota.yml`：PR 用的条目（category `usage`）
-- [x] 版本 2.1.0；`node --test` 14/14 通过；`npm pack --dry-run` 12 个文件、37.8 kB
+- [x] 版本 **0.0.1**（首次发布）；`node --test` 14/14 通过；`npm pack --dry-run` 12 个文件、37.8 kB
 - [x] npm 包名可用（`registry.npmjs.org/dsh-whale-codex-quota` 返回 404）
 
 展示页那张图怎么来的：从实机截图裁两块——左边是新小气泡的 1:1 近景（按椭圆遮罩抠出来，避免带进旁边的原气泡），右边是「原气泡 + 小气泡 + 角色」的上下文，两者贴在同色底上，不合成假界面。
@@ -33,7 +33,7 @@ cd /Users/yangrenshun/Desktop/code/diy/dsh-whale-codex-quota
 npm login                                 # 浏览器授权页点 Approve（需先开 2FA）
 npm whoami
 npm publish --access public
-npm view dsh-whale-codex-quota version    # 应输出 2.1.0
+npm view dsh-whale-codex-quota version    # 应输出 0.0.1
 ```
 
 ## 2. GitHub 仓库
@@ -41,7 +41,7 @@ npm view dsh-whale-codex-quota version    # 应输出 2.1.0
 ```sh
 cd /Users/yangrenshun/Desktop/code/diy/dsh-whale-codex-quota
 git init && git add -A
-git commit -m "feat: 2.1.0 - Codex quota bubble for dsh-whale-widget"
+git commit -m "feat: 0.0.1 - Codex quota bubble for dsh-whale-widget"
 # 先在网页端建空仓库（不要勾 README / .gitignore）
 git remote add origin https://github.com/yrsxy/dsh-whale-codex-quota.git
 git branch -M main && git push -u origin main
@@ -69,7 +69,7 @@ git push -u origin add-dsh-whale-codex-quota
 ## 4. 后续版本
 
 ```sh
-npm version patch   # 2.1.0 → 2.1.1
+npm version patch   # 0.0.1 → 0.0.2
 git push --follow-tags
 npm publish --access public
 ```
