@@ -115,6 +115,21 @@ git push -u origin add-dsh-whale-codex-quota
 
 **只加这一个文件**；两个 README 由脚本从 `data/plugins/*.yml` 生成，别手工编辑。
 
+提交前本地自查（跑的就是 CI 那套条目校验）：
+
+```sh
+git clone --depth 1 https://github.com/awesome-dsh-plugin/awesome-dsh-plugin.git /tmp/market
+cd /tmp/market && npm i --no-save js-yaml marked semver
+cp /Users/yangrenshun/Desktop/code/diy/dsh-whale-codex-quota/market/yrsxy__dsh-whale-codex-quota.yml data/plugins/
+node --input-type=module -e '
+import { readEntries, validateEntries } from "./scripts/lib/entries.mjs";
+const e = readEntries().filter((x) => String(x.file || "").includes("yrsxy__dsh-whale-codex-quota"));
+console.log(validateEntries(e).join("\n") || "no problems");
+'
+```
+
+`check-submission.mjs`（查 `dsh.bundle`、仓库年龄、是否归档）需要 `GITHUB_TOKEN`，在 PR 的 CI 里跑，本地可以跳过。
+
 评审会查：`dsh.bundle` 声明、包根有对应 patch、仓库有真实代码（本包 27 kB 源码 + 14 个测试）、仓库创建满 24 小时、README 与实际功能一致。所以**今天建仓库 → 明天提 PR**。
 
 ## 4. 后续版本
@@ -130,7 +145,7 @@ npm publish --access public
 ## 5. 两个已知限制（写清楚，别让评审踩）
 
 - **依赖 `dsh-whale-widget`**：本包把气泡挂在它的 DOM 上（`.dshwv-root > .dshwv-body > .dshwv-pop`）。鲸鱼改结构时这里要跟着改，`meta.description` 里已写明是配合鲸鱼用的。
-- **市场条目没有图标字段**：核对线上索引的 7076 条记录，没有任何一条带 `icon`，所以插件图标来自包里的 `./icon` 导出（`icon.svg`），不要再额外做一个 180px 位图。
+- **市场条目里不写 npm 包名**：索引从 `url` 自己解析 npm 包。条目只有 `url` / `name` / `category` / `description` 四个必填键，另有两个可选键 `icon`（GitHub 图床上的**位图**，png/jpg/jpeg/webp，不收 SVG）与 `tarball`（GitHub Release 上的 `.tgz`）。我们用了 `icon`，指向 `assets/icon-180.png`（180×180 PNG，由 `icon.svg` 用 Blink 渲染，不是另画的另一套图形）。
 
 ## 6. Windows 验证
 

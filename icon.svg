@@ -1,6 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect x="2" y="2" width="60" height="60" rx="16" fill="#155A65"/>
-  <path d="M16 17h32a4 4 0 0 1 4 4v20a4 4 0 0 1-4 4H29l-11 7v-7h-2a4 4 0 0 1-4-4V21a4 4 0 0 1 4-4Z" fill="#E4FBF6"/>
-  <path d="M23 32h18" stroke="#7EB8B5" stroke-width="5" stroke-linecap="round"/>
-  <path d="M23 32h12" stroke="#155A65" stroke-width="5" stroke-linecap="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <rect x="0" y="0" width="64" height="64" rx="15" fill="#203170"/>
+  <ellipse cx="32" cy="32" rx="24" ry="18" fill="#FFFFFF"/>
+  <text x="32" y="32" text-anchor="middle" dominant-baseline="central"
+        font-family="-apple-system, 'Helvetica Neue', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif"
+        font-size="13" font-weight="700" fill="#203170">Codex</text>
 </svg>

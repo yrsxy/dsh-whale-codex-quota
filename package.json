@@ -14,6 +14,7 @@
     "lib",
     "locale",
     "docs",
+    "assets",
     "icon.svg",
     "cordis.patch.yml",
     "README.md"
