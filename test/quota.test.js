@@ -47,6 +47,7 @@ function activate() {
   let disposed = 0
   let reads = 0
   let usage = snapshot
+  let fence = () => undefined
   const ctx = {
     webServer: {
       getOrigin: () => ORIGIN,
@@ -57,6 +58,8 @@ function activate() {
       },
     },
     connection: {
+      // 宿主准入闸：默认放行，测试里可以让它返回状态码或抛异常。
+      requestRejection: () => fence(),
       createPeer(options) {
         assert.deepEqual(options, { principal: { kind: 'owner' }, interactions: 'none' })
         return { async dispose() { disposed++ } }
@@ -102,6 +105,7 @@ function activate() {
       return [res.status, res.body, res.headers['Cache-Control']]
     },
     fail: () => { usage = null }, reads: () => reads, disposed: () => disposed,
+    fence: (next) => { fence = next },
     routes: () => routes,
     emitInject: table => { injected(table) },
     detach: () => {
@@ -152,6 +156,29 @@ test('only the loopback capability can read the Codex quota view', async () => {
     assert.deepEqual(await plugin.read({ capability }), [503, { ok: false }, 'no-store'])
     assert.equal(plugin.reads(), 2)
     assert.equal(plugin.disposed(), 2)
+  } finally { plugin.detach() }
+})
+
+test('delegates every route to the host admission fence and fails closed', async () => {
+  const plugin = activate()
+  try {
+    const capability = plugin.config().body.auth
+    // 宿主判跨站/未认证：同一个状态码原样回给调用方，插件自己的判断还没轮到。
+    plugin.fence(() => 403)
+    assert.equal(plugin.config().status, 403)
+    assert.equal(plugin.script().status, 403)
+    assert.deepEqual(await plugin.read({ capability }), [403, undefined, 'no-store'])
+    assert.equal(plugin.reads(), 0)
+    plugin.fence(() => 401)
+    assert.equal(plugin.config().status, 401)
+    // 栅栏自己抛异常、或宿主根本没有这个方法：都不能当成"放行"。
+    plugin.fence(() => { throw new Error('fence exploded') })
+    assert.deepEqual(await plugin.read({ capability }), [403, undefined, 'no-store'])
+    // 恢复后照常工作，说明拒绝只来自栅栏。
+    plugin.fence(() => undefined)
+    assert.equal(plugin.config().status, 200)
+    assert.deepEqual(await plugin.read({ capability }), [200, toQuotaView(snapshot), 'no-store'])
+    assert.equal(plugin.reads(), 1)
   } finally { plugin.detach() }
 })
 
