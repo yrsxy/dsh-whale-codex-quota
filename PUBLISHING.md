@@ -169,3 +169,11 @@ dsh web
 
 改图只要推自己的仓库，**不用再提 PR**；哪天重命名文件，社区构建会把失效的那张丢掉（不报错），所以换图时记得同步改这个文件。
 
+## 7. 路由安全披露（市场会自己加、自己摘）
+
+市场合入后会在条目的 `description` 末尾追加一句安全披露，条件是它扫到你的 `webServer.register` 路由没走宿主准入闸，例如「其 HTTP 路由未做 DSH 权限校验…」。摘掉的办法是二选一，然后给市场提一个只改那一句的 PR：
+
+1. 路由里调用 `ctx.connection.requestRejection(req)`（或 `connection.admit`）——本插件 0.0.4 起四条路由都走这条闸，方法缺失或抛异常一律按拒绝处理（fail-closed）；额度路由再叠一张每档启动生成的能力票。
+2. 或者把 `engines.dsh` 下限钉到市场要求的版本。
+
+实测（DSH 0.2.2-rc.5）：未认证 `GET /dsh-whale-codex-quota/v1/config.json` 由 404 变 401，而桌面壳转发的页面请求照常拿到 200。
