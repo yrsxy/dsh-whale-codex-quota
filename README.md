@@ -15,6 +15,6 @@
 
 - 只取 Codex 的主额度（5 小时 / 每周），其他窗口不显示。
 - 挂在 `dsh-whale-widget` 的气泡挂件上，鲸鱼改了挂件结构就得跟着更新。
-- 自己的 HTTP 路由（配置 / 脚本 / 额度）都先过宿主的准入闸 `connection.requestRejection`：跨站或未认证的请求拿到 401/403，额度路由再叠一张启动时生成的能力票；宿主没有这个方法时按拒绝处理，不会静默放行。
+- 自己的 HTTP 路由（配置 / 脚本 / 额度）都要过宿主准入：DSH `0.3` 起由宿主在进 handler 前按 `webserver/authorize` 判定，路由显式声明 `auth: 'required'`；`0.2.x` 没有这层，插件主动问 `connection.requestRejection`，跨站或未认证拿到 401/403。插件自己再叠一道：只认本机、页面地址取 `location.origin`、Service Worker / 扩展发起的不放行，额度路由还要一张启动时生成的能力票。
 
-针对 DSH `0.2.2-rc.5`、鲸鱼 `0.4.2`、Codex 订阅 `3.2.29` 编写。
+针对 DSH `0.2.2-rc.5`–`0.3.0-rc.1`、鲸鱼 `0.4.2`、Codex 订阅 `3.2.29` 编写。

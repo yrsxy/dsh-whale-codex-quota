@@ -58,7 +58,7 @@ function activate() {
       },
     },
     connection: {
-      // 宿主准入闸：默认放行，测试里可以让它返回状态码或抛异常。
+      // 宿主准入闸（0.2.x）：默认放行，测试里可以让它返回状态码或抛异常；也能整个摘掉。
       requestRejection: () => fence(),
       createPeer(options) {
         assert.deepEqual(options, { principal: { kind: 'owner' }, interactions: 'none' })
@@ -106,6 +106,7 @@ function activate() {
     },
     fail: () => { usage = null }, reads: () => reads, disposed: () => disposed,
     fence: (next) => { fence = next },
+    withoutHostFence: () => { delete ctx.connection.requestRejection },
     routes: () => routes,
     emitInject: table => { injected(table) },
     detach: () => {
@@ -163,7 +164,7 @@ test('delegates every route to the host admission fence and fails closed', async
   const plugin = activate()
   try {
     const capability = plugin.config().body.auth
-    // 宿主判跨站/未认证：同一个状态码原样回给调用方，插件自己的判断还没轮到。
+    // 0.2.x：宿主判跨站/未认证，同一个状态码原样回给调用方，插件自己的判断还没轮到。
     plugin.fence(() => 403)
     assert.equal(plugin.config().status, 403)
     assert.equal(plugin.script().status, 403)
@@ -171,7 +172,7 @@ test('delegates every route to the host admission fence and fails closed', async
     assert.equal(plugin.reads(), 0)
     plugin.fence(() => 401)
     assert.equal(plugin.config().status, 401)
-    // 栅栏自己抛异常、或宿主根本没有这个方法：都不能当成"放行"。
+    // 栅栏自己抛异常：不能当成"放行"。
     plugin.fence(() => { throw new Error('fence exploded') })
     assert.deepEqual(await plugin.read({ capability }), [403, undefined, 'no-store'])
     // 恢复后照常工作，说明拒绝只来自栅栏。
@@ -179,6 +180,22 @@ test('delegates every route to the host admission fence and fails closed', async
     assert.equal(plugin.config().status, 200)
     assert.deepEqual(await plugin.read({ capability }), [200, toQuotaView(snapshot), 'no-store'])
     assert.equal(plugin.reads(), 1)
+  } finally { plugin.detach() }
+})
+
+test('leaves admission to the host on 0.3, where routes are authorized before the handler', async () => {
+  const plugin = activate()
+  try {
+    // 0.3 起 requestRejection 已移除：宿主按路由的 auth 档位在 handler 之前判定。
+    plugin.withoutHostFence()
+    const capability = plugin.config().body.auth
+    assert.equal(plugin.config().status, 200)
+    assert.match(plugin.script().body, /\(function bootstrap\(P\)/)
+    assert.deepEqual(await plugin.read({ capability }), [200, toQuotaView(snapshot), 'no-store'])
+    // 每条路由都显式要求认证，宿主据此拒绝未认证的请求。
+    for (const route of plugin.routes().values()) assert.equal(route.auth, 'required')
+    // 插件自己的第二层检查照旧：能力票不对仍是 404。
+    assert.deepEqual(await plugin.read({ capability: 'a'.repeat(64) }), [404, undefined, 'no-store'])
   } finally { plugin.detach() }
 })
 
