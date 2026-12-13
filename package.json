@@ -1,6 +1,6 @@
 {
   "name": "dsh-whale-codex-quota",
-  "version": "0.0.5",
+  "version": "0.0.6",
   "description": "Show the Codex subscription quota in a small Whale-widget bubble.",
   "license": "MIT",
   "author": "yrsxy",
@@ -40,8 +40,7 @@
     "test": "node --test"
   },
   "engines": {
-    "node": ">=22",
-    "dsh": ">=0.2.2-rc.5 <0.4.0-0"
+    "node": ">=22"
   },
   "dsh": {
     "bundle": {
